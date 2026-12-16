@@ -29,7 +29,14 @@ jobs:
             echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/voicecam.jks"
             echo "SIGNING_KEYSTORE_PATH=$RUNNER_TEMP/voicecam.jks" >> "$GITHUB_ENV"
           else
-            echo "No signing secret set; using a throwaway debug key."
+            echo "No signing secrets set; generating a throwaway key (updates will need an uninstall first)."
+            keytool -genkeypair -keystore "$RUNNER_TEMP/voicecam.jks" -storepass android -keypass android \
+              -alias voicecam -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=VoiceCam"
+            {
+              echo "SIGNING_KEYSTORE_PATH=$RUNNER_TEMP/voicecam.jks"
+              echo "FALLBACK_STORE_PASSWORD=android"
+              echo "FALLBACK_KEY_ALIAS=voicecam"
+            } >> "$GITHUB_ENV"
           fi
 
       - name: Build
@@ -40,6 +47,9 @@ jobs:
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
+          export SIGNING_STORE_PASSWORD="${SIGNING_STORE_PASSWORD:-$FALLBACK_STORE_PASSWORD}"
+          export SIGNING_KEY_PASSWORD="${SIGNING_KEY_PASSWORD:-$FALLBACK_STORE_PASSWORD}"
+          export SIGNING_KEY_ALIAS="${SIGNING_KEY_ALIAS:-$FALLBACK_KEY_ALIAS}"
           ./gradlew assembleRelease --stacktrace
           cp app/build/outputs/apk/release/app-release.apk VoiceCam.apk
 
