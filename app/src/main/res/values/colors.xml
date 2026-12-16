@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="scarlet">#C8102E</color>
+    <color name="scarlet_dark">#8E0B20</color>
+    <color name="cream">#FFF4DC</color>
+    <color name="cream_dim">#CCFFF4DC</color>
+    <color name="scrim">#99000000</color>
+    <color name="black">#000000</color>
+</resources>

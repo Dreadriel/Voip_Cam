@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/black">
+
+    <androidx.camera.view.PreviewView
+        android:id="@+id/preview"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <TextView
+        android:id="@+id/countdown"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:textColor="@color/cream"
+        android:textSize="96sp"
+        android:textStyle="bold"
+        android:shadowColor="@color/scarlet_dark"
+        android:shadowRadius="12"
+        android:visibility="gone" />
+
+    <!-- Top bar: live settings readout, hands-free toggle, settings -->
+    <LinearLayout
+        android:id="@+id/topBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="12dp">
+
+        <TextView
+            android:id="@+id/status"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/bg_chip"
+            android:paddingStart="12dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="6dp"
+            android:textColor="@color/cream"
+            android:textSize="13sp"
+            android:maxLines="2" />
+
+        <TextView
+            android:id="@+id/handsFree"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_chip"
+            android:paddingStart="12dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="6dp"
+            android:text="Hands-free"
+            android:textColor="@color/cream"
+            android:textSize="13sp" />
+
+        <ImageButton
+            android:id="@+id/settings"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_round_button"
+            android:contentDescription="@string/settings"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_settings" />
+    </LinearLayout>
+
+    <!-- Bottom: conversation bubble and controls -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:orientation="vertical"
+        android:paddingBottom="28dp">
+
+        <TextView
+            android:id="@+id/heard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
+            android:gravity="center"
+            android:textColor="@color/cream_dim"
+            android:textSize="15sp"
+            android:textStyle="italic" />
+
+        <TextView
+            android:id="@+id/reply"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginEnd="16dp"
+            android:background="@drawable/bg_bubble"
+            android:padding="12dp"
+            android:textColor="@color/cream"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/lastPhoto"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="@drawable/bg_round_button"
+                android:contentDescription="@string/last_photo"
+                android:scaleType="centerCrop" />
+
+            <ImageButton
+                android:id="@+id/shutter"
+                android:layout_width="72dp"
+                android:layout_height="72dp"
+                android:layout_marginStart="28dp"
+                android:background="@drawable/bg_shutter"
+                android:contentDescription="@string/shutter" />
+
+            <ImageButton
+                android:id="@+id/mic"
+                android:layout_width="88dp"
+                android:layout_height="88dp"
+                android:layout_marginStart="20dp"
+                android:background="@drawable/bg_mic"
+                android:contentDescription="@string/mic"
+                android:padding="22dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_mic" />
+
+            <ImageButton
+                android:id="@+id/flip"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_marginStart="20dp"
+                android:background="@drawable/bg_round_button"
+                android:contentDescription="@string/flip"
+                android:padding="14dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_flip" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

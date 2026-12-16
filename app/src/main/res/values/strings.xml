@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VoiceCam</string>
+    <string name="mic">Talk to the camera</string>
+    <string name="shutter">Take photo</string>
+    <string name="flip">Switch camera</string>
+    <string name="settings">Settings</string>
+    <string name="last_photo">Open last photo</string>
+</resources>

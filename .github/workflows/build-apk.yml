@@ -1,0 +1,60 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Restore signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/voicecam.jks"
+            echo "SIGNING_KEYSTORE_PATH=$RUNNER_TEMP/voicecam.jks" >> "$GITHUB_ENV"
+          else
+            echo "No signing secret set; using a throwaway debug key."
+          fi
+
+      - name: Build
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --stacktrace
+          cp app/build/outputs/apk/release/app-release.apk VoiceCam.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VoiceCam-apk
+          path: VoiceCam.apk
+
+      - name: Publish as a release (phone-friendly download link)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="build-${{ github.run_number }}"
+          gh release create "$TAG" VoiceCam.apk \
+            --target "${{ github.sha }}" \
+            --title "VoiceCam build ${{ github.run_number }} (${GITHUB_REF_NAME})" \
+            --notes "Install on your phone: open this page on the phone, tap VoiceCam.apk, then allow installing from your browser if Android asks." \
+            --latest
