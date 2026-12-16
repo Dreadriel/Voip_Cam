@@ -183,13 +183,9 @@ class CameraEngine(
         caps.hasFlash = c(CameraCharacteristics.FLASH_INFO_AVAILABLE) ?: false
         caps.hasOis = (c(CameraCharacteristics.LENS_INFO_AVAILABLE_OPTICAL_STABILIZATION) ?: IntArray(0))
             .contains(CameraMetadata.LENS_OPTICAL_STABILIZATION_MODE_ON)
-        caps.effects = (c(CameraCharacteristics.CONTROL_AVAILABLE_EFFECTS) ?: IntArray(0))
-            .mapNotNull { v -> EFFECTS.entries.firstOrNull { it.value == v }?.key }
-        caps.scenes = (c(CameraCharacteristics.CONTROL_AVAILABLE_SCENE_MODES) ?: IntArray(0))
-            .mapNotNull { v -> SCENES.entries.firstOrNull { it.value == v }?.key }
-        caps.whiteBalances = (c(CameraCharacteristics.CONTROL_AWB_AVAILABLE_MODES) ?: IntArray(0))
-            .mapNotNull { v -> WB.entries.firstOrNull { it.value == v }?.key }
-            .ifEmpty { listOf("auto") }
+        caps.effects = namesFor(c(CameraCharacteristics.CONTROL_AVAILABLE_EFFECTS), EFFECTS)
+        caps.scenes = namesFor(c(CameraCharacteristics.CONTROL_AVAILABLE_SCENE_MODES), SCENES)
+        caps.whiteBalances = namesFor(c(CameraCharacteristics.CONTROL_AWB_AVAILABLE_MODES), WB).ifEmpty { listOf("auto") }
 
         val es = cam.cameraInfo.exposureState
         if (es.isExposureCompensationSupported) {
@@ -201,6 +197,12 @@ class CameraEngine(
             caps.evMin = 0.0; caps.evMax = 0.0
         }
         cam.cameraInfo.zoomState.value?.let { caps.zoomMin = it.minZoomRatio.toDouble(); caps.zoomMax = it.maxZoomRatio.toDouble() }
+    }
+
+    private fun namesFor(values: IntArray?, table: Map<String, Int>): List<String> {
+        val out = ArrayList<String>()
+        if (values != null) for (v in values) table.entries.firstOrNull { it.value == v }?.let { out.add(it.key) }
+        return out
     }
 
     // ---------------------------------------------------------------- applying
