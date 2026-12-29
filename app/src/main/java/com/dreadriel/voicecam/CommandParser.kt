@@ -15,6 +15,7 @@ object CommandParser {
         val say: String,
         /** True when (almost) every word of the request was understood. */
         val confident: Boolean,
+        val openGallery: Boolean = false,
     )
 
     private val FILLER = setOf(
@@ -41,6 +42,7 @@ object CommandParser {
         val said = mutableListOf<String>()
         var take = false
         var burst = 1
+        var gallery = false
 
         fun rule(re: String, f: (MatchResult) -> Unit) {
             val r = Regex(re)
@@ -55,6 +57,13 @@ object CommandParser {
         rule("\\bburst( of)?\\s+(\\d+)\\b") { take = true; burst = it.groupValues[2].toInt(); said += "Taking $burst photos" }
         rule("\\b(take|snap|shoot|grab)\\s+(a|the|one)?\\s*(photo|picture|pic|shot|selfie|image)\\b|\\bcheese\\b|\\bshoot\\b|\\bcapture\\b|\\bsnap\\b") {
             if (!take) { take = true; said += "Taking the photo" }
+        }
+
+        rule("\\bclick\\b") { if (!take) { take = true; said += "Click" } }
+
+        // Gallery
+        rule("\\b(open|show|see|view|review)( me)?( the| my)? (gallery|photos|pictures|pics|last (photo|picture|shot))\\b|\\bgallery\\b") {
+            gallery = true; said += "Opening the gallery"
         }
 
         // Reset
@@ -156,8 +165,8 @@ object CommandParser {
         rule("\\b(lock|hold) (the )?(white balance|colou?r)\\b") { ch["white_balance_lock"] = true; said += "White balance locked" }
         rule("\\bunlock (the )?(white balance|colou?r)\\b") { ch["white_balance_lock"] = false; said += "White balance unlocked" }
 
-        if (ch.isEmpty() && !take) return null
+        if (ch.isEmpty() && !take && !gallery) return null
         val leftovers = t.split(Regex("\\s+")).filter { it.isNotBlank() && it !in FILLER }
-        return Result(ch, take, burst, said.joinToString(", ") + ".", confident = leftovers.size <= 1)
+        return Result(ch, take, burst, said.joinToString(", ") + ".", confident = leftovers.size <= 1, openGallery = gallery)
     }
 }

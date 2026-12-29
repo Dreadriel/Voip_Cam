@@ -1,7 +1,7 @@
 # VoiceCam
 
 A camera app for the Samsung Galaxy S24 FE that you control by voice. Say **"Rhett"** followed
-by what you want. Simple commands work offline and instantly; anything else goes to Claude,
+by what you want, or just say **"Click"** to take a picture. Simple commands work offline and instantly; anything else goes to Claude,
 which picks the settings for the look you describe.
 
 ## Install on the phone
@@ -17,8 +17,8 @@ first. To fix that, add the repository secrets `SIGNING_KEYSTORE_B64`, `SIGNING_
 
 ## Talking to it
 
-The app listens while it is open. Start with the wake word, then keep talking for 10 seconds
-without repeating it.
+The app listens while it is open. Start with a trigger word ("Rhett" or "Click"), then keep
+talking for 10 seconds without repeating it. "Click" on its own takes a photo.
 
 | Say | What happens |
 |---|---|
@@ -31,7 +31,11 @@ without repeating it.
 | "Rhett, night mode" / "portrait mode" / "HDR" | Samsung processing modes, if the phone offers them to apps |
 | "Rhett, flash auto" / "torch on" / "timer 10" / "16 by 9" / "black and white" | The rest |
 | "Rhett, reset" | Everything back to automatic |
+| "Rhett, open the gallery" / "show my photos" | Opens Gallery on your newest shot; swipe to see the rest |
 | "Rhett, my dog won't sit still" / "make it moody" / "it looks too yellow" | Claude chooses settings and tells you what it did |
+
+Photos are saved in DCIM/Camera next to Samsung Camera's, and the thumbnail opens them in
+Samsung Gallery the same way the built-in camera does.
 
 Other controls: tap the mic (or press volume down) to talk without the wake word, volume up
 takes a photo, tap the preview to focus, pinch to zoom, and the chip at the top turns passive

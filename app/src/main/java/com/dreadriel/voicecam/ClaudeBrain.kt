@@ -20,6 +20,7 @@ class ClaudeBrain(apiKey: String, private val model: String) {
         val changes: Map<String, Any?>,
         val takePhoto: Boolean,
         val burst: Int,
+        val openGallery: Boolean = false,
     )
 
     private val client: AnthropicClient = AnthropicOkHttpClient.builder()
@@ -64,6 +65,7 @@ class ClaudeBrain(apiKey: String, private val model: String) {
         val texts = mutableListOf<String>()
         var changes: Map<String, Any?> = emptyMap()
         var take = false
+        var gallery = false
         var burst = 1
         var say: String? = null
         for (block in msg.content()) {
@@ -74,6 +76,7 @@ class ClaudeBrain(apiKey: String, private val model: String) {
                     val input = (tu._input().convert(Map::class.java) as? Map<String, Any?>) ?: emptyMap()
                     say = input["say"]?.toString()
                     take = input["take_photo"] == true
+                    gallery = input["open_gallery"] == true
                     burst = (input["burst_count"] as? Number)?.toInt() ?: 1
                     changes = input.filterKeys { it in SETTING_KEYS && input[it] != null }
                 }
@@ -83,7 +86,7 @@ class ClaudeBrain(apiKey: String, private val model: String) {
 
         history.addLast(request to (spoken + if (changes.isNotEmpty() || take) " [applied: $changes${if (take) ", took photo" else ""}]" else ""))
         while (history.size > 8) history.removeFirst()
-        return Answer(spoken, changes, take, burst)
+        return Answer(spoken, changes, take, burst, gallery)
     }
 
     companion object {
@@ -145,7 +148,7 @@ class ClaudeBrain(apiKey: String, private val model: String) {
 
         val TOOL: Tool = Tool.builder()
             .name("set_camera")
-            .description("Change camera settings and/or take a photo. Include only fields that should change. Always include 'say'.")
+            .description("Change camera settings, take a photo, and/or open the Gallery. Include only fields that should change. Always include 'say'.")
             .inputSchema(
                 Tool.InputSchema.builder()
                     .properties(
@@ -173,6 +176,7 @@ class ClaudeBrain(apiKey: String, private val model: String) {
                             .putAdditionalProperty("aspect_ratio", p("string", "Photo shape.", listOf("4:3", "16:9")))
                             .putAdditionalProperty("timer_seconds", p("integer", "Self-timer before a photo, 0 to 30 seconds."))
                             .putAdditionalProperty("take_photo", p("boolean", "Take a photo after applying the settings."))
+                            .putAdditionalProperty("open_gallery", p("boolean", "Open the phone's Gallery to review photos."))
                             .putAdditionalProperty("burst_count", p("integer", "How many photos to take in a row (1-20).", extra = mapOf("minimum" to 1, "maximum" to 20)))
                             .build()
                     )
